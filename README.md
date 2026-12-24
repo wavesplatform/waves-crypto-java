@@ -17,12 +17,16 @@
   - [Private and public keys](#private-and-public-keys)
   - [Address](#address)
   - [Signing](#signing)
+  - [ML-DSA](#ml-dsa)
 - [Base encodings](#base-encodings)
 - [Hashing algorithms](#hashing-algorithms)
 - [Merkle tree](#merkle-tree)
 - [RSA](#rsa)
 
 ## How to install
+
+The current source tree requires Java 17 or later and Maven 3.9 or later to build.
+Maven resolves the Curve25519 snapshot from the Central Portal snapshot repository configured in `pom.xml`.
 
 1. Go to the [Waves-Crypto page at Maven Central](https://search.maven.org/artifact/com.wavesplatform/waves-crypto);
 1. open the latest version page of the library;
@@ -129,6 +133,26 @@ byte[] message = new Random().nextBytes(new byte[32]);
 byte[] proof = Crypto.sign(privateKey, message);
 boolean isValid = Crypto.isProofValid(publicKey, message, proof);
 ```
+
+### ML-DSA
+
+Waves 1.7.0 supports pure ML-DSA with an empty context in Ride V10.
+Choose `MlDsa.ML_DSA_44`, `MlDsa.ML_DSA_65`, or `MlDsa.ML_DSA_87` from
+`com.wavesplatform.crypto` to match the script's verification function.
+
+```java
+MlDsa algorithm = MlDsa.ML_DSA_65;
+byte[] seed = MlDsa.generatePrivateKeySeed();
+byte[] publicKey = algorithm.getPublicKey(seed);
+byte[] message = {1, 2, 3};
+byte[] signature = algorithm.sign(seed, message);
+boolean valid = algorithm.verify(message, signature, publicKey);
+```
+
+Keep the 32-byte private key seed secret. To use a seed from the node's
+`create-mldsa-keys` command, decode its Base58 value with `Base58.decode`.
+Signing uses fresh randomness. Pass the original message, raw signature and raw public key
+to `mlDsa65Verify(message, signature, publicKey)` in Ride. Ride limits messages to 150 KiB.
 
 ## Base encodings
 

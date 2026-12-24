@@ -18,6 +18,15 @@ class TestCrypto {
     private final byte chainId = 'T';
 
     @Test
+    void signAndVerify() {
+        byte[] message = {1, 2, 3};
+        byte[] signature = Crypto.sign(expectedPrivateKey, message);
+        assertThat(Crypto.isProofValid(expectedPublicKey, message, signature)).isTrue();
+        signature[0] ^= 1;
+        assertThat(Crypto.isProofValid(expectedPublicKey, message, signature)).isFalse();
+    }
+
+    @Test
     void seedAndKeys() {
         byte[] accountSeed = Crypto.getAccountSeed(seedPhrase);
         byte[] privateKey = Crypto.getPrivateKey(accountSeed);
